@@ -8,8 +8,7 @@ spring:
       uri: mongodb://localhost:27017/customerdb
   cloud:
     config:
-      discovery:
-        enabled: false
+      enabled: false
 logging:
   level:
     com.bank: DEBUG
