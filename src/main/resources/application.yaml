@@ -1,14 +1,5 @@
-server:
-  port: 8081
 spring:
   application:
     name: customer-service
-  data:
-    mongodb:
-      uri: mongodb://localhost:27017/customerdb
-  cloud:
-    config:
-      enabled: false
-logging:
-  level:
-    com.bank: DEBUG
+  config:
+    import: "configserver:http://localhost:8888"
