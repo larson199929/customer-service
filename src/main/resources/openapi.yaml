@@ -1,0 +1,178 @@
+openapi: 3.0.3
+info:
+  title: customer-service
+  description: Gestión de clientes del banco (personales y empresariales).
+  version: 1.0.0
+servers:
+  - url: http://localhost:8081
+    description: Local
+tags:
+  - name: Customers
+    description: CRUD de clientes
+paths:
+  /api/v1/customers:
+    post:
+      tags: [Customers]
+      summary: Registrar un cliente
+      description: Crea un cliente. El número de documento debe ser único.
+      operationId: createCustomer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerRequest'
+            example:
+              type: PERSONAL
+              documentType: DNI
+              documentNumber: "12345678"
+              fullName: Juan Pérez
+              email: juan@ejemplo.com
+              phone: "999888777"
+      responses:
+        '201':
+          description: Cliente creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    get:
+      tags: [Customers]
+      summary: Listar clientes
+      operationId: findAllCustomers
+      responses:
+        '200':
+          description: Lista de clientes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CustomerResponse'
+  /api/v1/customers/{id}:
+    parameters:
+      - $ref: '#/components/parameters/CustomerId'
+    get:
+      tags: [Customers]
+      summary: Obtener un cliente por id
+      operationId: findCustomerById
+      responses:
+        '200':
+          description: Cliente encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Customers]
+      summary: Actualizar un cliente
+      operationId: updateCustomer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomerRequest'
+      responses:
+        '200':
+          description: Cliente actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Customers]
+      summary: Eliminar un cliente
+      operationId: deleteCustomer
+      responses:
+        '204':
+          description: Cliente eliminado
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  parameters:
+    CustomerId:
+      name: id
+      in: path
+      required: true
+      description: Id del cliente (MongoDB)
+      schema:
+        type: string
+  schemas:
+    CustomerType:
+      type: string
+      enum: [PERSONAL, BUSINESS]
+    CustomerProfile:
+      type: string
+      description: STANDARD por defecto. VIP y PYME se usan en la Parte II.
+      enum: [STANDARD, VIP, PYME]
+    DocumentType:
+      type: string
+      enum: [DNI, CEX, PASSPORT, RUC]
+    CustomerRequest:
+      type: object
+      required: [type, documentType, documentNumber, fullName]
+      properties:
+        type:
+          $ref: '#/components/schemas/CustomerType'
+        profile:
+          $ref: '#/components/schemas/CustomerProfile'
+        documentType:
+          $ref: '#/components/schemas/DocumentType'
+        documentNumber:
+          type: string
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+    CustomerResponse:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          $ref: '#/components/schemas/CustomerType'
+        profile:
+          $ref: '#/components/schemas/CustomerProfile'
+        documentType:
+          $ref: '#/components/schemas/DocumentType'
+        documentNumber:
+          type: string
+        fullName:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: string
+          example: CUSTOMER_ALREADY_EXISTS
+        message:
+          type: string
+  responses:
+    BadRequest:
+      description: "Regla de negocio o validación incumplida: CUSTOMER_ALREADY_EXISTS, VALIDATION_ERROR"
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Cliente no encontrado (NOT_FOUND)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
